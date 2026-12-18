@@ -33,9 +33,35 @@ class Reseau:
     def set_strategie(self, strat: StrategieReseau):
         self.strat = strat
 
+    def _noeuds_atteignables(self) -> set[int]:
+        if self.noeud_entree not in self.noeuds:
+            return set()
+        adjacence = {n: [] for n in self.noeuds}
+        for n1, n2 in self.arcs:
+            if n1 in adjacence and n2 in adjacence:
+                adjacence[n1].append(n2)
+                adjacence[n2].append(n1)
+        visites = {self.noeud_entree}
+        file = [self.noeud_entree]
+        while file:
+            courant = file.pop(0)
+            for voisin in adjacence[courant]:
+                if voisin not in visites:
+                    visites.add(voisin)
+                    file.append(voisin)
+        return visites
+
     def valider_reseau(self) -> bool:
-        # TODO
-        return False
+        if self.noeud_entree not in self.noeuds:
+            return False
+        for n1, n2 in self.arcs:
+            if n1 not in self.noeuds or n2 not in self.noeuds:
+                return False
+            l1, c1 = self.noeuds[n1]
+            l2, c2 = self.noeuds[n2]
+            if abs(l1 - l2) + abs(c1 - c2) != 1:
+                return False
+        return len(self._noeuds_atteignables()) == len(self.noeuds)
 
     def valider_distribution(self, t: Terrain) -> bool:
         # TODO
