@@ -171,6 +171,19 @@ class TestReseau(unittest.TestCase):
 
         self.assertFalse(r.valider_distribution(t))
 
+    def test_distribution_entree_mal_placee(self):
+        r = Reseau()
+        r.noeuds[0] = (0, 1)
+        r.noeud_entree = 0
+        r.noeuds[1] = (1, 0)
+        r.arcs.append((0, 1))
+        t = Terrain()
+        t.cases = [
+                [Case.ENTREE, Case.VIDE],
+                [Case.CLIENT, Case.VIDE],
+        ]
+        self.assertFalse(r.valider_distribution(t))
+
 if __name__ == "__main__":
     unittest.main(testRunner=xmlrunner.XMLTestRunner(output="test-reports"))
 
