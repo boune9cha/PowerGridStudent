@@ -106,6 +106,21 @@ class TestReseau(unittest.TestCase):
 
         self.assertFalse(r.valider_reseau())
 
+    def test_validation_arc_non_voisin(self):
+        r = Reseau()
+        r.noeuds[0] = (0, 0)
+        r.noeuds[1] = (2, 0)
+        r.noeud_entree = 0
+        r.arcs.append((0, 1))
+        self.assertFalse(r.valider_reseau())
+
+    def test_validation_sans_entree(self):
+        r = Reseau()
+        r.noeuds[0] = (0, 0)
+        r.noeuds[1] = (0, 1)
+        r.arcs.append((0, 1))
+        self.assertFalse(r.valider_reseau())
+
     def test_distribution_correcte(self):
         r = Reseau()
         r.noeuds[0] = (0, 0)
