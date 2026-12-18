@@ -80,8 +80,25 @@ class Reseau:
         self.noeud_entree, self.noeuds, self.arcs  = self.strat.configurer(t)
 
     def afficher(self) -> None:
-        # TODO
-        pass
+        if not self.noeuds:
+            print("Réseau vide")
+            return
+        print(f"Noeuds : {len(self.noeuds)}, arcs : {len(self.arcs)}, entrée : {self.noeud_entree}")
+        max_l = max(l for l, _ in self.noeuds.values())
+        max_c = max(c for _, c in self.noeuds.values())
+        grille = [[" " for _ in range(2 * max_c + 1)] for _ in range(2 * max_l + 1)]
+        for n, (l, c) in self.noeuds.items():
+            grille[2 * l][2 * c] = "E" if n == self.noeud_entree else "o"
+        for n1, n2 in self.arcs:
+            if n1 in self.noeuds and n2 in self.noeuds:
+                l1, c1 = self.noeuds[n1]
+                l2, c2 = self.noeuds[n2]
+                if l1 == l2 and abs(c1 - c2) == 1:
+                    grille[2 * l1][c1 + c2] = "-"
+                elif c1 == c2 and abs(l1 - l2) == 1:
+                    grille[l1 + l2][2 * c1] = "|"
+        for ligne in grille:
+            print("".join(ligne))
 
     def afficher_avec_terrain(self, t: Terrain) -> None:
         for ligne, l in enumerate(t.cases):
