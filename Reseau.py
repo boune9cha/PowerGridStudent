@@ -33,20 +33,72 @@ class Reseau:
     def set_strategie(self, strat: StrategieReseau):
         self.strat = strat
 
+    def _noeuds_atteignables(self) -> set[int]:
+        if self.noeud_entree not in self.noeuds:
+            return set()
+        adjacence = {n: [] for n in self.noeuds}
+        for n1, n2 in self.arcs:
+            if n1 in adjacence and n2 in adjacence:
+                adjacence[n1].append(n2)
+                adjacence[n2].append(n1)
+        visites = {self.noeud_entree}
+        file = [self.noeud_entree]
+        while file:
+            courant = file.pop(0)
+            for voisin in adjacence[courant]:
+                if voisin not in visites:
+                    visites.add(voisin)
+                    file.append(voisin)
+        return visites
+
     def valider_reseau(self) -> bool:
-        # TODO
-        return False
+        if self.noeud_entree not in self.noeuds:
+            return False
+        for n1, n2 in self.arcs:
+            if n1 not in self.noeuds or n2 not in self.noeuds:
+                return False
+            l1, c1 = self.noeuds[n1]
+            l2, c2 = self.noeuds[n2]
+            if abs(l1 - l2) + abs(c1 - c2) != 1:
+                return False
+        return len(self._noeuds_atteignables()) == len(self.noeuds)
 
     def valider_distribution(self, t: Terrain) -> bool:
-        # TODO
-        return False
+        entree = t.get_entree()
+        if entree == (-1, -1) or self.noeud_entree not in self.noeuds:
+            return False
+        if self.noeuds[self.noeud_entree] != entree:
+            return False
+        atteignables = self._noeuds_atteignables()
+        coords_atteignables = {self.noeuds[n] for n in atteignables}
+        for client in t.get_clients():
+            if client not in coords_atteignables:
+                return False
+        return True
 
     def configurer(self, t: Terrain):
         self.noeud_entree, self.noeuds, self.arcs  = self.strat.configurer(t)
 
     def afficher(self) -> None:
-        # TODO
-        pass
+        if not self.noeuds:
+            print("Réseau vide")
+            return
+        print(f"Noeuds : {len(self.noeuds)}, arcs : {len(self.arcs)}, entrée : {self.noeud_entree}")
+        max_l = max(l for l, _ in self.noeuds.values())
+        max_c = max(c for _, c in self.noeuds.values())
+        grille = [[" " for _ in range(2 * max_c + 1)] for _ in range(2 * max_l + 1)]
+        for n, (l, c) in self.noeuds.items():
+            grille[2 * l][2 * c] = "E" if n == self.noeud_entree else "o"
+        for n1, n2 in self.arcs:
+            if n1 in self.noeuds and n2 in self.noeuds:
+                l1, c1 = self.noeuds[n1]
+                l2, c2 = self.noeuds[n2]
+                if l1 == l2 and abs(c1 - c2) == 1:
+                    grille[2 * l1][c1 + c2] = "-"
+                elif c1 == c2 and abs(l1 - l2) == 1:
+                    grille[l1 + l2][2 * c1] = "|"
+        for ligne in grille:
+            print("".join(ligne))
 
     def afficher_avec_terrain(self, t: Terrain) -> None:
         for ligne, l in enumerate(t.cases):
@@ -54,22 +106,22 @@ class Reseau:
                 if (ligne, colonne) not in self.noeuds.values():
                     if c == Case.OBSTACLE:
                         print("X", end="")
-                    if c == Case.CLIENT:
+                    elif c == Case.CLIENT:
                         print("C", end="")
-                    if c == Case.VIDE:
+                    elif c == Case.VIDE:
                         print("~", end="")
-                    if c == Case.ENTREE:
+                    elif c == Case.ENTREE:
                         print("E", end="")
                     else:
                         print(" ", end="")
                 else:
                     if c == Case.OBSTACLE:
                         print("T", end="")
-                    if c == Case.CLIENT:
+                    elif c == Case.CLIENT:
                         print("C", end="")
-                    if c == Case.VIDE:
+                    elif c == Case.VIDE:
                         print("+", end="")
-                    if c == Case.ENTREE:
+                    elif c == Case.ENTREE:
                         print("E", end="")
                     else:
                         print(" ", end="")
