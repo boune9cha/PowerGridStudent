@@ -45,8 +45,29 @@ class TestReseau(unittest.TestCase):
         self.assertEqual(len(r.noeuds), 1)
 
     def test_ajout_arc(self):
-        # TODO
-        self.fail()
+        r = Reseau()
+        r.ajouter_noeud(0, (0, 0))
+        r.ajouter_noeud(1, (0, 1))
+        r.ajouter_noeud(2, (1, 1))
+
+        # Cas 1 : ajout normal entre deux noeuds existants
+        r.ajouter_arc(0, 1)
+        self.assertIn((0, 1), r.arcs)
+
+        # Cas 2 : arc vers un noeud inexistant refusé
+        r.ajouter_arc(0, 99)
+        self.assertNotIn((0, 99), r.arcs)
+        self.assertEqual(len(r.arcs), 1)
+
+        # Cas 3 : doublon refusé
+        r.ajouter_arc(0, 1)
+        self.assertEqual(len(r.arcs), 1)
+
+        # Cas 4 : l'ordre des identifiants est normalisé (n1 < n2)
+        r.ajouter_arc(2, 1)
+        self.assertIn((1, 2), r.arcs)
+        self.assertNotIn((2, 1), r.arcs)
+        self.assertEqual(len(r.arcs), 2)
 
     def test_validation_correcte(self):
         r = Reseau()
