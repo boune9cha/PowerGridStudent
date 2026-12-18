@@ -64,8 +64,17 @@ class Reseau:
         return len(self._noeuds_atteignables()) == len(self.noeuds)
 
     def valider_distribution(self, t: Terrain) -> bool:
-        # TODO
-        return False
+        entree = t.get_entree()
+        if entree == (-1, -1) or self.noeud_entree not in self.noeuds:
+            return False
+        if self.noeuds[self.noeud_entree] != entree:
+            return False
+        atteignables = self._noeuds_atteignables()
+        coords_atteignables = {self.noeuds[n] for n in atteignables}
+        for client in t.get_clients():
+            if client not in coords_atteignables:
+                return False
+        return True
 
     def configurer(self, t: Terrain):
         self.noeud_entree, self.noeuds, self.arcs  = self.strat.configurer(t)
